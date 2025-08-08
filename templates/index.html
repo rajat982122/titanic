@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Titanic Survival Prediction - Live</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
+
+  body {
+    background: #121212;
+    color: #eee;
+    font-family: 'Roboto', sans-serif;
+    margin: 0; padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding-top: 40px;
+  }
+
+  .container {
+    background: #1e1e1e;
+    padding: 30px 40px;
+    border-radius: 12px;
+    width: 400px;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-weight: 700;
+    color: #66fcf1;
+  }
+
+  label {
+    display: block;
+    margin: 20px 0 8px 0;
+    font-size: 0.95rem;
+    color: #c5c6c7;
+  }
+
+  .slider-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 5px;
+    background: #272727;
+    outline: none;
+    transition: 0.3s;
+    cursor: pointer;
+  }
+  input[type="range"]:hover {
+    background: #333;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    background: #45a29e;
+    cursor: pointer;
+    border-radius: 50%;
+    border: 2px solid #66fcf1;
+    transition: 0.3s;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    background: #45a29e;
+    cursor: pointer;
+    border-radius: 50%;
+    border: 2px solid #66fcf1;
+    transition: 0.3s;
+  }
+
+  .value-display {
+    width: 45px;
+    text-align: center;
+    font-weight: 600;
+    color: #66fcf1;
+    user-select: none;
+  }
+
+  /* Button groups for sex and embarked */
+  .btn-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn-group button {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 8px;
+    border: none;
+    background: #272727;
+    color: #eee;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+  }
+  .btn-group button.selected {
+    background: #45a29e;
+    color: #121212;
+    box-shadow: 0 0 10px #66fcf1;
+  }
+
+  .result {
+    margin-top: 30px;
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #66fcf1;
+    min-height: 36px;
+  }
+
+  /* Scroll container for sliders */
+  .form-scroll {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 10px;
+  }
+
+  /* Custom scrollbar */
+  .form-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+  .form-scroll::-webkit-scrollbar-track {
+    background: #1e1e1e;
+    border-radius: 10px;
+  }
+  .form-scroll::-webkit-scrollbar-thumb {
+    background-color: #45a29e;
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Titanic Survival</h1>
+    <div class="form-scroll">
+
+      <label for="pclass">Passenger Class</label>
+      <div class="btn-group" id="pclass-group">
+        <button data-value="1">1st Class</button>
+        <button data-value="2">2nd Class</button>
+        <button data-value="3" class="selected">3rd Class</button>
+      </div>
+
+      <label for="sex">Sex</label>
+      <div class="btn-group" id="sex-group">
+        <button data-value="male">Male</button>
+        <button data-value="female" class="selected">Female</button>
+      </div>
+
+      <label for="age">Age</label>
+      <div class="slider-container">
+        <input type="range" id="age" min="0" max="120" step="0.1" value="30" />
+        <div class="value-display" id="age-val">30</div>
+      </div>
+
+      <label for="sibsp">Siblings / Spouses aboard</label>
+      <div class="slider-container">
+        <input type="range" id="sibsp" min="0" max="10" step="1" value="0" />
+        <div class="value-display" id="sibsp-val">0</div>
+      </div>
+
+      <label for="parch">Parents / Children aboard</label>
+      <div class="slider-container">
+        <input type="range" id="parch" min="0" max="10" step="1" value="0" />
+        <div class="value-display" id="parch-val">0</div>
+      </div>
+
+      <label for="fare">Fare</label>
+      <div class="slider-container">
+        <input type="range" id="fare" min="0" max="600" step="0.1" value="32.20" />
+        <div class="value-display" id="fare-val">32.2</div>
+      </div>
+
+      <label for="embarked">Port of Embarkation</label>
+      <div class="btn-group" id="embarked-group">
+        <button data-value="C">Cherbourg</button>
+        <button data-value="Q">Queenstown</button>
+        <button data-value="S" class="selected">Southampton</button>
+      </div>
+
+    </div>
+
+    <div class="result" id="result">Prediction will appear here</div>
+  </div>
+
+<script>
+  // Utility: Set button group selection
+  function setupButtonGroup(groupId) {
+    const group = document.getElementById(groupId);
+    const buttons = group.querySelectorAll('button');
+    let selectedValue = null;
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedValue = btn.getAttribute('data-value');
+        triggerPrediction();
+      });
+    });
+
+    // Return current selected value getter
+    function getSelected() {
+      if (selectedValue === null) {
+        const selectedBtn = group.querySelector('button.selected');
+        selectedValue = selectedBtn ? selectedBtn.getAttribute('data-value') : null;
+      }
+      return selectedValue;
+    }
+    return { getSelected };
+  }
+
+  // Setup all button groups
+  const pclassGroup = setupButtonGroup('pclass-group');
+  const sexGroup = setupButtonGroup('sex-group');
+  const embarkedGroup = setupButtonGroup('embarked-group');
+
+  // Update slider value display & attach event to trigger prediction
+  function setupSlider(id, displayId) {
+    const slider = document.getElementById(id);
+    const display = document.getElementById(displayId);
+    slider.addEventListener('input', () => {
+      // Format decimal places for fare and age
+      if (id === 'fare' || id === 'age') {
+        display.textContent = parseFloat(slider.value).toFixed(1);
+      } else {
+        display.textContent = slider.value;
+      }
+      triggerPrediction();
+    });
+    // Initialize display
+    if (id === 'fare' || id === 'age') {
+      display.textContent = parseFloat(slider.value).toFixed(1);
+    } else {
+      display.textContent = slider.value;
+    }
+  }
+
+  ['age', 'sibsp', 'parch', 'fare'].forEach(id => setupSlider(id, id + '-val'));
+
+  // Throttle prediction calls to avoid spamming server on fast input changes
+  let predictionTimeout = null;
+  function triggerPrediction() {
+    if (predictionTimeout) clearTimeout(predictionTimeout);
+    predictionTimeout = setTimeout(runPrediction, 400);
+  }
+
+  async function runPrediction() {
+    const data = {
+      pclass: pclassGroup.getSelected(),
+      sex: sexGroup.getSelected(),
+      age: document.getElementById('age').value,
+      sibsp: document.getElementById('sibsp').value,
+      parch: document.getElementById('parch').value,
+      fare: document.getElementById('fare').value,
+      embarked: embarkedGroup.getSelected()
+    };
+
+    const resultDiv = document.getElementById('result');
+    resultDiv.textContent = 'Predicting...';
+
+    try {
+      const response = await fetch('/predict', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      const result = await response.json();
+      if (response.ok) {
+        if (result.prediction === 1) {
+          resultDiv.textContent = `Survived ✅ (Probability: ${result.probability})`;
+        } else {
+          resultDiv.textContent = `Did Not Survive ❌ (Probability: ${result.probability})`;
+        }
+      } else {
+        resultDiv.textContent = 'Error: ' + result.error;
+      }
+    } catch {
+      resultDiv.textContent = 'Network error, try again.';
+    }
+  }
+
+  // Initial prediction on load
+  window.onload = () => {
+    triggerPrediction();
+  };
+</script>
+</body>
+</html>
